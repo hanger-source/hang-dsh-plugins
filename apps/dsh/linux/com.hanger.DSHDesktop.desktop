@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=DeepSeek Harness
+Comment=DSH native desktop for Linux
+Exec=dsh-desktop
+Icon=com.hanger.DSHDesktop
+Terminal=false
+Categories=Development;Utility;
+StartupNotify=true
+StartupWMClass=com.hanger.DSHDesktop

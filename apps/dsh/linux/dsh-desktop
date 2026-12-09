@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/bin/python /usr/lib/dsh-desktop/dsh-desktop.py "$@"
