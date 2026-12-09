@@ -3,6 +3,7 @@
   "version": "0.3.30",
   "private": true,
   "dependencies": {
-    "@deepseek-ai/dsh": "0.1.7-rc.1"
+    "@deepseek-ai/dsh": "0.1.7-rc.1",
+    "pnpm": "10.34.9"
   }
 }

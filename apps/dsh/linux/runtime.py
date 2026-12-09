@@ -21,20 +21,22 @@ class Runtime:
         self.log = None
 
     def start(self):
-        self.state.mkdir(parents=True, exist_ok=True, mode=0o700)
-        self.data.mkdir(parents=True, exist_ok=True, mode=0o700)
-        self.log = self.log_path.open("w", encoding="utf-8")
-        self.log_path.chmod(0o600)
-        root = Path(__file__).resolve().parent
-        cli = root / "runtime/node_modules/@deepseek-ai/dsh/lib/bin.js"
-        env = {**os.environ, "DSH_HOME": str(self.data / "dsh")}
         try:
+            self.state.mkdir(parents=True, exist_ok=True, mode=0o700)
+            self.data.mkdir(parents=True, exist_ok=True, mode=0o700)
+            self.log = self.log_path.open("w", encoding="utf-8")
+            self.log_path.chmod(0o600)
+            root = Path(__file__).resolve().parent
+            node_bin = root / "node/bin"
+            cli = root / "runtime/node_modules/@deepseek-ai/dsh/lib/bin.js"
+            env = {**os.environ, "DSH_HOME": str(self.data / "dsh"),
+                   "PATH": str(node_bin) + os.pathsep + os.environ["PATH"]}
             # 端口 0 由系统分配，绝不接管用户的现有 DSH 服务。
             with self.lock:
                 if self.stopping:
                     return
                 self.process = subprocess.Popen(
-                    ["node", str(cli), "--profile", "web", "--no-open", "--port", "0"],
+                    [str(node_bin / "node"), str(cli), "--profile", "web", "--no-open", "--port", "0"],
                     cwd=self.data, env=env, stdout=subprocess.PIPE,
                     stderr=subprocess.STDOUT, text=True, start_new_session=True,
                 )

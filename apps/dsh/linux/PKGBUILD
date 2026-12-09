@@ -1,19 +1,20 @@
 pkgname=dsh-desktop
 pkgver=0.3.30
-pkgrel=1
+pkgrel=2
 pkgdesc='DeepSeek Harness native GTK4/WebKitGTK desktop, without bundled Hang plugins'
 arch=('x86_64')
 url='https://github.com/hanger-source/hang-dsh-plugins'
 license=('MIT')
-depends=('python-gobject' 'gtk4' 'webkitgtk-6.0' 'nodejs>=24.9.0' 'npm' 'pnpm')
-makedepends=('npm')
+depends=('python-gobject' 'gtk4' 'webkitgtk-6.0' 'glibc' 'libgcc' 'libstdc++')
 options=('!strip' '!debug')
-source=('dsh-desktop-source.tar.gz')
-sha256sums=('SKIP')
+_node_version=24.24.0
+_node_dist="node-v${_node_version}-linux-x64"
+source=('dsh-desktop-source.tar.gz' "https://nodejs.org/dist/v${_node_version}/${_node_dist}.tar.xz")
+sha256sums=('SKIP' 'e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17')
 
 build() {
   cd "$srcdir/linux/runtime"
-  npm ci --omit=dev --no-audit --no-fund --registry=https://registry.npmjs.org
+  PATH="$srcdir/$_node_dist/bin:$PATH" npm ci --omit=dev --no-audit --no-fund --registry=https://registry.npmjs.org
 }
 
 package() {
@@ -22,6 +23,8 @@ package() {
   install -Dm644 dsh-desktop.py "$pkgdir/usr/lib/dsh-desktop/dsh-desktop.py"
   install -Dm644 runtime.py "$pkgdir/usr/lib/dsh-desktop/runtime.py"
   cp -a runtime "$pkgdir/usr/lib/dsh-desktop/runtime"
+  cp -a "$srcdir/$_node_dist" "$pkgdir/usr/lib/dsh-desktop/node"
+  ln -s ../../runtime/node_modules/.bin/pnpm "$pkgdir/usr/lib/dsh-desktop/node/bin/pnpm"
   install -Dm644 com.hanger.DSHDesktop.desktop "$pkgdir/usr/share/applications/com.hanger.DSHDesktop.desktop"
   install -Dm644 com.hanger.DSHDesktop.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/com.hanger.DSHDesktop.svg"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"

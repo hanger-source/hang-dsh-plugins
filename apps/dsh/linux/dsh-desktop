@@ -1,2 +1,3 @@
 #!/bin/sh
-exec /usr/bin/python /usr/lib/dsh-desktop/dsh-desktop.py "$@"
+bin_dir=$(dirname "$(readlink -f "$0")")
+exec /usr/bin/python "$bin_dir/../lib/dsh-desktop/dsh-desktop.py" "$@"

@@ -2,13 +2,22 @@
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
+
+launcher = Path(sys.argv[1] if len(sys.argv) > 1 else "/usr/bin/dsh-desktop").resolve()
+runtime = launcher.parent.parent / "lib/dsh-desktop"
+bundled_bin = runtime / "node/bin"
+for program in ("node", "npm", "pnpm"):
+    version = subprocess.check_output([bundled_bin / program, "--version"], text=True,
+                                      env={**os.environ, "PATH": f"{bundled_bin}:/usr/bin"})
+    print(f"{program} {version.strip()}", flush=True)
 
 with tempfile.TemporaryDirectory(prefix="dsh-desktop-smoke-") as directory:
     env = {**os.environ, "XDG_DATA_HOME": f"{directory}/data",
            "XDG_STATE_HOME": f"{directory}/state", "XDG_CACHE_HOME": f"{directory}/cache"}
-    child = subprocess.Popen(["dsh-desktop", "--smoke-test"], env=env,
+    child = subprocess.Popen([launcher, "--smoke-test"], env=env,
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     try:
         output, _ = child.communicate(timeout=120)
@@ -24,6 +33,6 @@ with tempfile.TemporaryDirectory(prefix="dsh-desktop-smoke-") as directory:
     for config in profile.rglob("cordis*.yml"):
         assert "@hanger" not in config.read_text(), f"存在额外绑定插件：{config}"
     processes = subprocess.check_output(["ps", "-eo", "args="], text=True)
-    assert "/usr/lib/dsh-desktop/runtime/node_modules/@deepseek-ai/dsh/lib/bin.js" not in processes, "窗口关闭后 DSH 仍在运行"
+    assert str(runtime / "runtime/node_modules/@deepseek-ai/dsh/lib/bin.js") not in processes, "窗口关闭后 DSH 仍在运行"
     assert "?token=<redacted>" in log.read_text(), "没有观察到真实鉴权启动"
     print("已验证：官方 DSH 启动、WebKit 鉴权与页面渲染、独立 profile、无 Hang 插件、退出清理。")

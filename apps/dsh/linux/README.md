@@ -4,14 +4,14 @@ GTK 4 + WebKitGTK 6.0 原生桌面窗口，支持 Wayland 和 X11。此包延续
 
 ## 安装
 
-从本 Release 下载 `dsh-desktop-0.3.30-1-x86_64.pkg.tar.zst`，在 Arch Linux 上运行：
+从本 Release 下载 `dsh-desktop-0.3.30-2-x86_64.pkg.tar.zst`，在 Arch Linux 上运行：
 
 ```bash
 sudo pacman -Syu
-sudo pacman -U ./dsh-desktop-0.3.30-1-x86_64.pkg.tar.zst
+sudo pacman -U ./dsh-desktop-0.3.30-2-x86_64.pkg.tar.zst
 ```
 
-然后从应用菜单打开 **DeepSeek Harness**，或执行 `dsh-desktop`。在官方页面中配置账号与模型。Node.js、GTK、WebKitGTK、Python GObject、npm 和 pnpm 由 pacman 安装；无需全局 npm 安装 DSH，首次打开无需下载 DSH。系统依赖安装需要访问 Arch 软件源。
+然后从应用菜单打开 **DeepSeek Harness**，或执行 `dsh-desktop`。在官方页面中配置账号与模型。DSH 使用包内的官方 Node.js 24、npm 和 pnpm。GTK、WebKitGTK 和 Python GObject 由 pacman 安装。
 
 ## 数据与进程
 
@@ -21,6 +21,6 @@ sudo pacman -U ./dsh-desktop-0.3.30-1-x86_64.pkg.tar.zst
 
 ## 从源码构建
 
-Release 附带 `PKGBUILD`、`dsh-desktop-source.tar.gz` 和校验文件。将前两者放在同一目录，在 Arch Linux 中执行 `makepkg -si`。构建时通过 npm lockfile 下载官方运行时依赖。发布包针对 x86_64；其他发行版与架构未验收。
+Release 附带 `PKGBUILD`、`dsh-desktop-source.tar.gz` 和校验文件。将前两者放在同一目录，在 Arch Linux 中执行 `makepkg -si`。构建时校验并使用 Node.js 官方 Linux x64 发行包，通过 npm lockfile 下载 DSH 运行时依赖。
 
-CI 在 Arch 容器中通过 makepkg 构建，安装产物后用 Xvfb 运行真实 GTK/WebKit 窗口，检查 DSH 鉴权、页面渲染及进程退出。CI 容器只在这次无凭据的隔离测试中关闭 WebKit 沙箱；正常启动保留默认沙箱。尚需真实桌面验证中文输入法、GPU 渲染及日常长会话。
+CI 在 Arch 容器中构建并安装产物，用 Xvfb 验证 DSH 启动、鉴权、渲染及退出。发布前在目标桌面会话运行打包产物，复核真实窗口和服务启动。正常启动保留 WebKit 沙箱。
