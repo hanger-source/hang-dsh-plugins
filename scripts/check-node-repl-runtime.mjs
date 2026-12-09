@@ -1,3 +1,4 @@
+import { deepStrictEqual } from 'node:assert'
 import { spawn } from 'node:child_process'
 import { accessSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -8,6 +9,7 @@ const packageDir = resolve(process.argv[2] ?? repoDir)
 const runtimeFiles = {
   'darwin-arm64': 'node_repl',
   'win32-x64': 'node_repl.exe',
+  'linux-x64': 'node_repl',
 }
 const platform = `${process.platform}-${process.arch}`
 const runtimeFile = runtimeFiles[platform]
@@ -98,6 +100,9 @@ try {
   if (missing.length > 0) {
     throw new Error(`node-repl runtime is missing ${missing.join(', ')}; actual ${actual.join(', ')}`)
   }
+  for (const tool of NODE_REPL_TOOL_SPECS) {
+    deepStrictEqual(listed.tools.find(candidate => candidate.name === tool.name)?.inputSchema, tool.parameters, `MCP input schema mismatch for ${tool.name}`)
+  }
   const runtimePrivate = actual.filter(name => !expected.includes(name))
   console.log(
     `verified official node-repl runtime for ${platform}: ${expected.join(', ')}` +
@@ -106,6 +111,19 @@ try {
   if (runtimePrivate.length > 0) {
     console.log(JSON.stringify(listed.tools.filter(tool => runtimePrivate.includes(tool.name))))
   }
+  const callJs = async (code, marker) => {
+    const result = await request('tools/call', { name: 'js', arguments: { code } })
+    const output = result.content?.filter(item => item.type === 'text').map(item => item.text).join('\n') ?? ''
+    if (result.isError || !output.includes(marker)) {
+      throw new Error(`node-repl runtime did not produce ${marker}: ${JSON.stringify(result)}`)
+    }
+  }
+  await callJs('let dshRuntimeProbe = 41; console.log("dsh-runtime-initialized")', 'dsh-runtime-initialized')
+  await callJs('console.log("dsh-runtime-persisted:" + (dshRuntimeProbe + 1))', 'dsh-runtime-persisted:42')
+  const reset = await request('tools/call', { name: 'js_reset', arguments: {} })
+  if (reset.isError) throw new Error(`node-repl runtime failed to reset: ${JSON.stringify(reset)}`)
+  await callJs('console.log("dsh-runtime-reset:" + typeof dshRuntimeProbe)', 'dsh-runtime-reset:undefined')
+  console.log('verified JavaScript execution, cross-call persistence and reset')
   if (runtimePrivate.includes('turn_ended')) {
     await request('tools/call', {
       name: 'turn_ended',

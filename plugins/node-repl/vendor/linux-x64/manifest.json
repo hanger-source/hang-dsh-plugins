@@ -1,0 +1,11 @@
+{
+  "source": "/usr/lib/chatgpt/resources/cua_node/bin/node_repl",
+  "packageName": "chatgpt",
+  "packageVersion": "26.1204.51411-1",
+  "packageValidation": "None (local pacman package; publisher signature not independently verified)",
+  "nodeVersion": "24.22.3",
+  "platform": "linux",
+  "architecture": "x64",
+  "bytes": 25663216,
+  "sha256": "1afaef67775551690d15e9922fd9f9f2588660dc0cfece5fb09bf968cfc0bce8"
+}

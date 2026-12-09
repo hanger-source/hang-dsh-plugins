@@ -12,12 +12,12 @@ Arch Linux 用户可使用独立的 [GTK 4 / WebKitGTK 原生桌面壳](apps/dsh
 @hanger-source/hang-dsh-plugins
 ```
 
-安装完成后选择 **立即启用**。用户只安装这一个包；总 bundle 会装配仓库内全部 Hang 插件。npm 安装不经过 GitHub `codeload`，Windows 与 macOS 使用同一条安装链路。
+安装完成后选择 **立即启用**。用户只安装这一个包；总 bundle 会装配仓库内全部 Hang 插件。npm 安装不经过 GitHub `codeload`，Windows、macOS 与 Linux 使用同一条安装链路（Node REPL 支持 Linux x64）。
 
 需要固定版本时附加版本号：
 
 ```text
-@hanger-source/hang-dsh-plugins@0.3.3
+@hanger-source/hang-dsh-plugins@0.4.0
 ```
 
 需要直接跟随 Git 提交时，也可以使用仓库地址：
@@ -47,7 +47,7 @@ plugins/conversation-experience/     # 独立功能组件
 plugins/quota-monitor/               # 独立功能组件
 plugins/node-repl/                    # 独立功能组件
 scripts/                              # 包结构与官方 DSH 安装验证
-.github/workflows/verify.yml          # 在 macOS 和 Windows 跟随 @deepseek-ai/dsh@next 验证
+.github/workflows/verify.yml          # 在 macOS、Windows 和 Linux 跟随 @deepseek-ai/dsh@next 验证
 .github/workflows/release.yml         # 发布 npm 总 bundle、验证并创建 Release
 ```
 
@@ -62,15 +62,25 @@ npm run check
 npm run verify:official
 ```
 
-`verify:official` 会打出真实 npm 包、在临时 `DSH_HOME` 中从官方 web profile 创建验证 profile、通过 `dsh plugin` 安装总 bundle，并直接启动安装后包内与当前平台匹配的 OpenAI Node REPL runtime，核对 MCP 工具契约。随后启动真实 Host，确认三个组件正常启用并进入最终组合配置，且两个 Client 包进入页面运行图。验证脚本使用 Node.js，可在 macOS arm64 和 Windows x64 执行；验证目录会保留并打印路径，便于继续检查现场。
+`verify:official` 会打出真实 npm 包、在临时 `DSH_HOME` 中从官方 web profile 创建验证 profile、通过 `dsh plugin` 安装总 bundle，并直接启动安装后包内与当前平台匹配的 OpenAI Node REPL runtime，核对 MCP 工具契约。随后启动真实 Host，确认三个组件正常启用并进入最终组合配置，且两个 Client 包进入页面运行图。验证脚本使用 Node.js，可在 macOS arm64、Windows x64 和 Linux x64 执行；验证目录会保留并打印路径，便于继续检查现场。
+
+如果使用本仓库的 Arch Linux 桌面壳，而不是全局安装的 DSH CLI，可直接复用桌面壳携带的 Node 与 DSH：
+
+```bash
+export PATH="/usr/lib/dsh-desktop/node/bin:$PATH"
+DSH_PACKAGE_DIR=/usr/lib/dsh-desktop/runtime/node_modules/@deepseek-ai/dsh npm run verify:official
+```
+
+当前 Linux x64 已验证 DSH `0.2.2-rc.5`；其他 DSH 版本仍按总包声明的兼容范围安装。
+
 
 ## 发布
 
 总版本记录在根 `package.json`。推送 `hang-dsh-plugins-v<version>` tag，或在 Actions 中运行 **Release Hang DSH Plugins**，会：
 
 1. 运行源码检查，生成总 bundle tgz 与 SHA-256；
-2. 在 macOS 和 Windows 安装当前 `@deepseek-ai/dsh@next`；
-3. 两个平台都通过官方插件管理器安装并验证同一个待发布 tgz；
+2. 在 macOS、Windows 和 Linux 安装当前 `@deepseek-ai/dsh@next`；
+3. 三个平台都通过官方插件管理器安装并验证同一个待发布 tgz；
 4. 验证通过后发布 `@hanger-source/hang-dsh-plugins` 到 npm 官方 registry；
 5. 创建 Git tag 和 GitHub Release。
 

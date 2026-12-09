@@ -8,12 +8,13 @@ import { NODE_REPL_TOOL_SPECS } from './tool-specs.js'
 
 const packageDirectory = dirname(fileURLToPath(import.meta.url))
 const dshHome = process.env.DSH_HOME || join(homedir(), '.dsh')
-const packageVersion = '0.1.4'
+const packageVersion = '0.2.0'
 
 function resolveRuntimeCommand() {
   const runtimeFiles = {
     'darwin-arm64': 'node_repl',
     'win32-x64': 'node_repl.exe',
+    'linux-x64': 'node_repl',
   }
   const platform = `${process.platform}-${process.arch}`
   const runtimeFile = runtimeFiles[platform]

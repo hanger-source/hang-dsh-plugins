@@ -12,6 +12,6 @@ Node 内核直接复用当前 DSH Host 的 Node runtime。官方 Desktop Host �
 
 MCP 返回图片时，插件通过 Cordis 的 `attachments` capability 将原始 base64 图片持久化，工具结果和后续模型请求只携带 DSH 附件引用。
 
-MCP runtime 从 OpenAI 官方 ChatGPT 桌面应用中提取，并按当前系统选择随插件固定的可执行文件。目前支持 macOS arm64 和 Windows x64；来源版本、签名身份和 SHA-256 记录在对应 `vendor/<platform>/manifest.json`。
+MCP runtime 从 OpenAI 官方 ChatGPT 桌面应用中提取，并按当前系统选择随插件固定的可执行文件。目前支持 macOS arm64、Windows x64 和 Linux x64；来源版本、校验信息和 SHA-256 记录在对应 `vendor/<platform>/manifest.json`。Linux 的 runtime 取自本地 ChatGPT Linux 应用包，使用原生 ELF 可执行文件，不需要用户另外安装 Node REPL；本地安装包未独立验证发布者签名。
 
 由仓库根目录的 **Hang DSH Plugins** 总 bundle 统一安装和装配，不面向用户单独安装。

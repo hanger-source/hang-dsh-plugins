@@ -36,8 +36,9 @@ function run(command, args, options = {}) {
   return result.stdout ?? ''
 }
 
-const globalNodeModules = run(process.execPath, [npmCli, 'root', '--global'], { capture: true }).trim()
-const dshPackageDir = join(globalNodeModules, '@deepseek-ai', 'dsh')
+const dshPackageDir = process.env.DSH_PACKAGE_DIR
+  ? resolve(process.env.DSH_PACKAGE_DIR)
+  : join(run(process.execPath, [npmCli, 'root', '--global'], { capture: true }).trim(), '@deepseek-ai', 'dsh')
 const dshManifest = JSON.parse(readFileSync(join(dshPackageDir, 'package.json'), 'utf8'))
 const dshBin = typeof dshManifest.bin === 'string' ? dshManifest.bin : dshManifest.bin?.dsh
 if (!dshBin) throw new Error('the installed @deepseek-ai/dsh package does not declare a dsh executable')

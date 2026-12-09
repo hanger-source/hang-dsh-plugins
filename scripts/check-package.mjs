@@ -34,6 +34,7 @@ for (const [id, directory] of expected) {
 for (const [platform, executable] of [
   ['darwin-arm64', 'node_repl'],
   ['win32-x64', 'node_repl.exe'],
+  ['linux-x64', 'node_repl'],
 ]) {
   const vendorRoot = join(root, 'plugins/node-repl/vendor', platform)
   const provenance = JSON.parse(readFileSync(join(vendorRoot, 'manifest.json'), 'utf8'))
