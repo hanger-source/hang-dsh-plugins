@@ -117,10 +117,15 @@ class Desktop(Gtk.Application):
         cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "dsh-desktop/webkit"
         session = WebKit.NetworkSession.new(str(self.runtime.data / "webkit"), str(cache))
         content_manager = WebKit.UserContentManager()
-        # Use the page background in the drag area and keep web actions below it.
+        # The shell owns the viewport. Scrollable panels own their own overflow.
         content_manager.add_style_sheet(WebKit.UserStyleSheet.new(f"""
+            html {{
+                overflow: hidden !important;
+            }}
             body {{
                 background-color: var(--dsw-alias-bg-base) !important;
+                position: relative;
+                overflow: clip !important;
             }}
             #root {{
                 box-sizing: border-box !important;
@@ -128,6 +133,7 @@ class Desktop(Gtk.Application):
                 inset: {TITLEBAR_HEIGHT}px 0 0 !important;
                 height: auto !important;
                 contain: layout;
+                overflow: clip !important;
             }}
         """, WebKit.UserContentInjectedFrames.TOP_FRAME, WebKit.UserStyleLevel.USER, None, None))
         self.web = WebKit.WebView(network_session=session, user_content_manager=content_manager)
