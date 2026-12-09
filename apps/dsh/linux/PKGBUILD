@@ -26,6 +26,6 @@ package() {
   cp -a "$srcdir/$_node_dist" "$pkgdir/usr/lib/dsh-desktop/node"
   ln -s ../../runtime/node_modules/.bin/pnpm "$pkgdir/usr/lib/dsh-desktop/node/bin/pnpm"
   install -Dm644 com.hanger.DSHDesktop.desktop "$pkgdir/usr/share/applications/com.hanger.DSHDesktop.desktop"
-  install -Dm644 com.hanger.DSHDesktop.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/com.hanger.DSHDesktop.svg"
+  install -Dm644 com.hanger.DSHDesktop.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/com.hanger.DSHDesktop.png"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

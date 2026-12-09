@@ -17,12 +17,13 @@ from gi.repository import Gdk, Gio, GLib, Gtk, WebKit
 from runtime import Runtime
 
 
+APP_ID = "com.hanger.DSHDesktop"
 TITLEBAR_HEIGHT = 32
 
 
 class Desktop(Gtk.Application):
     def __init__(self, smoke=False):
-        super().__init__(application_id="com.hanger.DSHDesktop")
+        super().__init__(application_id=APP_ID)
         self.smoke = smoke
         self.window = None
         self.origin = None
@@ -40,6 +41,7 @@ class Desktop(Gtk.Application):
             self.window.present()
             return
         self.window = Gtk.ApplicationWindow(application=self, title="DeepSeek Harness")
+        self.window.set_icon_name(APP_ID)
         self.window.set_default_size(1200, 820)
         self.window.add_css_class("dsh-window")
         # Keep the GTK frame and resize edges while drawing the controls over the page.
