@@ -1,6 +1,8 @@
 # Hang DSH Plugins
 
-面向官方 **DeepSeek Harness Desktop** 的 Hang 插件集合。官方 App 负责进程启动、更新、账号、Desktop profile 和插件管理；本仓库只提供标准 DSH bundle，不再分发另一套 Desktop 壳。
+面向官方 **DeepSeek Harness Desktop** 的 Hang 插件集合。官方 App 负责进程启动、更新、账号、Desktop profile 和插件管理；插件以标准 DSH bundle 分发。
+
+Arch Linux 用户可使用独立的 [GTK 4 / WebKitGTK 原生桌面壳](apps/dsh/linux/README.md)，通过 `dsh-arch-v*` Release 下载 pacman 安装包。Linux 壳随包携带官方 DSH，不绑定本仓库的 Hang 插件。
 
 ## 安装
 
